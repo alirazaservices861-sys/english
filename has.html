@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Navbar with Mega Menu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding-top: 80px; /* Space for fixed navbar */
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header & Navbar Styles */
+        header {
+            background-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 5%;
+            transition: all 0.3s ease;
+        }
+
+        /* Logo */
+        .logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            z-index: 1001;
+        }
+
+        .logo i {
+            color: #3498db;
+            margin-right: 8px;
+            font-size: 2rem;
+        }
+
+        /* Navigation Links */
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links > li {
+            position: relative;
+            margin-left: 10px;
+        }
+
+        .nav-links > li > a {
+            text-decoration: none;
+            color: #34495e;
+            font-weight: 600;
+            font-size: 1.05rem;
+            padding: 20px 15px;
+            display: flex;
+            align-items: center;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links > li > a:hover {
+            color: #3498db;
+        }
+
+        .nav-links > li > a .arrow {
+            margin-left: 5px;
+            font-size: 0.8rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-links > li:hover > a .arrow {
+            transform: rotate(180deg);
+        }
+
+        .nav-links a.active {
+            color: #3498db;
+        }
+
+        /* Mega Menu Styles */
+        .mega-menu {
+            position: absolute;
+            left: 0;
+            top: 100%;
+            width: 100%;
+            background-color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-radius: 0 0 10px 10px;
+            padding: 30px;
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            z-index: 999;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .nav-links > li:hover .mega-menu {
+            display: grid;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .mega-menu-column h3 {
+            color: #2c3e50;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .mega-menu-links {
+            list-style: none;
+        }
+
+        .mega-menu-links li {
+            margin-bottom: 10px;
+        }
+
+        .mega-menu-links a {
+            text-decoration: none;
+            color: #555;
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            transition: color 0.3s ease, padding-left 0.3s ease;
+        }
+
+        .mega-menu-links a:hover {
+            color: #3498db;
+            padding-left: 8px;
+        }
+
+        .mega-menu-links a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+            color: #3498db;
+        }
+
+        .mega-menu-featured {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .mega-menu-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .mega-menu-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .featured-content h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .featured-content p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        .featured-btn {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .featured-btn:hover {
+            background-color: #2980b9;
+        }
+
+        /* CTA Button */
+        .cta-button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            margin-left: 20px;
+        }
+
+        .cta-button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 5px;
+            z-index: 1001;
+        }
+
+        .menu-toggle span {
+            width: 25px;
+            height: 3px;
+            background-color: #2c3e50;
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+
+        /* Main Content */
+        .content {
+            padding: 40px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .content h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+
+        .content p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #555;
+        }
+
+        .demo-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .demo-section h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .device-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .device-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 10px;
+            flex: 1;
+            min-width: 200px;
+            border-top: 4px solid #3498db;
+        }
+
+        .device-card i {
+            font-size: 2.5rem;
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+
+        .mega-menu-demo {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            color: #7f8c8d;
+            border-top: 1px solid #eee;
+        }
+
+        /* Responsive Styles */
+        @media screen and (max-width: 1200px) {
+            .mega-menu {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .mega-menu-featured {
+                grid-column: span 3;
+            }
+        }
+
+        @media screen and (max-width: 992px) {
+            .navbar {
+                padding: 15px 4%;
+            }
+            
+            .nav-links > li {
+                margin-left: 5px;
+            }
+            
+            .nav-links > li > a {
+                padding: 20px 10px;
+                font-size: 1rem;
+            }
+            
+            .mega-menu {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 20px;
+            }
+            
+            .mega-menu-featured {
+                grid-column: span 2;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            body {
+                padding-top: 70px;
+            }
+            
+            .navbar {
+                padding: 12px 4%;
+            }
+            
+            .menu-toggle {
+                display: flex;
+            }
+            
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background-color: white;
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 0;
+                box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+                transform: translateY(-150%);
+                opacity: 0;
+                transition: transform 0.5s ease, opacity 0.3s ease;
+                z-index: 999;
+                max-height: calc(100vh - 70px);
+                overflow-y: auto;
+            }
+            
+            .nav-links.active {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            
+            .nav-links > li {
+                margin: 0;
+                width: 100%;
+                border-bottom: 1px solid #eee;
+            }
+            
+            .nav-links > li > a {
+                padding: 15px 20px;
+                font-size: 1.1rem;
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .mega-menu {
+                position: static;
+                display: none;
+                width: 100%;
+                box-shadow: none;
+                border-radius: 0;
+                padding: 15px 20px 15px 40px;
+                background-color: #f9f9f9;
+                grid-template-columns: 1fr;
+                transform: none;
+                opacity: 1;
+            }
+            
+            .mega-menu.active {
+                display: grid;
+            }
+            
+            .mega-menu-featured {
+                grid-column: span 1;
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .mega-menu-img {
+                margin-right: 0;
+                margin-bottom: 15px;
+                width: 100%;
+                max-width: 200px;
+                height: auto;
+                aspect-ratio: 1/1;
+            }
+            
+            .nav-links > li:hover .mega-menu {
+                display: none;
+            }
+            
+            .cta-button {
+                margin: 20px;
+                align-self: center;
+            }
+            
+            /* Hamburger Animation */
+            .menu-toggle.active span:nth-child(1) {
+                transform: rotate(45deg) translate(5px, 6px);
+            }
+            
+            .menu-toggle.active span:nth-child(2) {
+                opacity: 0;
+            }
+            
+            .menu-toggle.active span:nth-child(3) {
+                transform: rotate(-45deg) translate(5px, -6px);
+            }
+            
+            .content h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            .logo span {
+                font-size: 1.5rem;
+            }
+            
+            .logo i {
+                font-size: 1.7rem;
+            }
+            
+            .content {
+                padding: 20px 15px;
+            }
+            
+            .demo-section {
+                padding: 20px;
+            }
+            
+            .mega-menu {
+                grid-template-columns: 1fr;
+            }
+            
+            .mega-menu-column {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <a href="#" class="logo">
+                <i class="fas fa-rocket"></i>
+                <span>TechSolutions</span>
+            </a>
+            
+            <ul class="nav-links">
+                <li>
+                    <a href="#">
+                        Home
+                    </a>
+                </li>
+                <li class="has-mega-menu">
+                    <a href="#">
+                        Products <i class="fas fa-chevron-down arrow"></i>
+                    </a>
+                    <div class="mega-menu">
+                        <div class="mega-menu-column">
+                            <h3>Web Development</h3>
+                            <ul class="mega-menu-links">
+                                <li><a href="#"><i class="fas fa-code"></i> Frontend Frameworks</a></li>
+                                <li><a href="#"><i class="fas fa-server"></i> Backend Solutions</a></li>
+                                <li><a href="#"><i class="fas fa-mobile-alt"></i> Mobile Apps</a></li>
+                                <li><a href="#"><i class="fas fa-shopping-cart"></i> E-commerce</a></li>
+                                <li><a href="#"><i class="fas fa-chart-line"></i> Analytics</a></li>
+                            </ul>
+                        </div>
+                        <div class="mega-menu-column">
+                            <h3>Cloud Services</h3>
+                            <ul class="mega-menu-links">
+                                <li><a href="#"><i class="fas fa-cloud-upload-alt"></i> Hosting</a></li>
+                                <li><a href="#"><i class="fas fa-database"></i> Database</a></li>
+                                <li><a href="#"><i class="fas fa-shield-alt"></i> Security</a></li>
+                                <li><a href="#"><i class="fas fa-backup"></i> Backup</a></li>
+                                <li><a href="#"><i class="fas fa-network-wired"></i> Networking</a></li>
+                            </ul>
+                        </div>
+                        <div class="mega-menu-column">
+                            <h3>Consulting</h3>
+                            <ul class="mega-menu-links">
+                                <li><a href="#"><i class="fas fa-lightbulb"></i> Strategy</a></li>
+                                <li><a href="#"><i class="fas fa-cogs"></i> Implementation</a></li>
+                                <li><a href="#"><i class="fas fa-tools"></i> Maintenance</a></li>
+                                <li><a href="#"><i class="fas fa-user-graduate"></i> Training</a></li>
+                                <li><a href="#"><i class="fas fa-headset"></i> Support</a></li>
+                            </ul>
+                        </div>
+                        <div class="mega-menu-featured">
+                            <div class="mega-menu-img">
+                                <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="Featured Product">
+                            </div>
+                            <div class="featured-content">
+                                <h4>New: AI-Powered Analytics</h4>
+                                <p>Our latest product uses artificial intelligence to provide actionable insights from your data.</p>
+                                <a href="#" class="featured-btn">Learn More</a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li class="has-mega-menu">
+                    <a href="#">
+                        Services <i class="fas fa-chevron-down arrow"></i>
+                    </a>
+                    <div class="mega-menu">
+                        <div class="mega-menu-column">
+                            <h3>Design</h3>
+                            <ul class="mega-menu-links">
+                                <li><a href="#"><i class="fas fa-palette"></i> UI/UX Design</a></li>
+                                <li><a href="#"><i class="fas fa-paint-brush"></i> Branding</a></li>
+                                <li><a href="#"><i class="fas fa-desktop"></i> Web Design</a></li>
+                                <li><a href="#"><i class="fas fa-mobile-alt"></i> App Design</a></li>
+                            </ul>
+                        </div>
+                        <div class="mega-menu-column">
+                            <h3>Development</h3>
+                            <ul class="mega-menu-links">
+                                <li><a href="#"><i class="fab fa-react"></i> React Applications</a></li>
+                                <li><a href="#"><i class="fab fa-vuejs"></i> Vue.js Solutions</a></li>
+                                <li><a href="#"><i class="fab fa-node-js"></i> Node.js Backend</a></li>
+                                <li><a href="#"><i class="fab fa-python"></i> Python/Django</a></li>
+                            </ul>
+                        </div>
+                        <div class="mega-menu-featured">
+                            <div class="mega-menu-img">
+                                <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="Service Highlight">
+                            </div>
+                            <div class="featured-content">
+                                <h4>Custom Solutions</h4>
+                                <p>Need something specific? We build custom software solutions tailored to your business needs.</p>
+                                <a href="#" class="featured-btn">Get a Quote</a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li><a href="#">Pricing</a></li>
+                <li><a href="#">About</a></li>
+                <li><a href="#">Contact</a></li>
+                <button class="cta-button">Get Started</button>
+            </ul>
+            
+            <button class="menu-toggle" id="mobile-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="content">
+            <h1>Responsive Navbar with Mega Menu</h1>
+            <p>This responsive navbar features advanced mega menus with multiple columns, images, and rich content. Hover over "Products" or "Services" to see the mega menus in action.</p>
+            <p>The mega menus are fully responsive and adapt to different screen sizes, transforming into accordion-style menus on mobile devices.</p>
+            
+            <div class="demo-section">
+                <h2>Mega Menu Features:</h2>
+                <ul>
+                    <li>Multi-column layout with categorized content</li>
+                    <li>Featured sections with images and call-to-action buttons</li>
+                    <li>Icon support for menu items</li>
+                    <li>Smooth hover animations and transitions</li>
+                    <li>Responsive design that works on all devices</li>
+                    <li>Mobile-friendly accordion-style expansion</li>
+                </ul>
+                
+                <div class="mega-menu-demo">
+                    <h3>Try it out:</h3>
+                    <p>On desktop: Hover over "Products" or "Services" in the navbar above to see the mega menus.</p>
+                    <p>On mobile: Tap the hamburger menu icon, then tap "Products" or "Services" to expand the mega menus.</p>
+                </div>
+                
+                <div class="device-info">
+                    <div class="device-card">
+                        <i class="fas fa-desktop"></i>
+                        <h3>Desktop Mega Menu</h3>
+                        <p>Appears on hover with multi-column layout</p>
+                    </div>
+                    <div class="device-card">
+                        <i class="fas fa-tablet-alt"></i>
+                        <h3>Tablet Layout</h3>
+                        <p>Adaptive columns and spacing</p>
+                    </div>
+                    <div class="device-card">
+                        <i class="fas fa-mobile-alt"></i>
+                        <h3>Mobile Experience</h3>
+                        <p>Tap to expand, accordion-style</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Responsive Navbar with Mega Menu Demo &copy; 2023 | Created with HTML, CSS, and JavaScript</p>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenu = document.getElementById('mobile-menu');
+        const navLinks = document.querySelector('.nav-links');
+        
+        mobileMenu.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            mobileMenu.classList.toggle('active');
+        });
+        
+        // Mobile mega menu toggle
+        const megaMenuParents = document.querySelectorAll('.has-mega-menu > a');
+        
+        megaMenuParents.forEach(parent => {
+            parent.addEventListener('click', (e) => {
+                if (window.innerWidth <= 768) {
+                    e.preventDefault();
+                    const megaMenu = parent.nextElementSibling;
+                    megaMenu.classList.toggle('active');
+                    
+                    // Rotate arrow icon
+                    const arrow = parent.querySelector('.arrow');
+                    arrow.style.transform = megaMenu.classList.contains('active') 
+                        ? 'rotate(180deg)' 
+                        : 'rotate(0deg)';
+                }
+            });
+        });
+        
+        // Close mobile menu when clicking on a regular link
+        const regularLinks = document.querySelectorAll('.nav-links > li:not(.has-mega-menu) > a');
+        regularLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    navLinks.classList.remove('active');
+                    mobileMenu.classList.remove('active');
+                    
+                    // Close any open mega menus
+                    document.querySelectorAll('.mega-menu').forEach(menu => {
+                        menu.classList.remove('active');
+                    });
+                    
+                    // Reset arrow icons
+                    document.querySelectorAll('.arrow').forEach(arrow => {
+                        arrow.style.transform = 'rotate(0deg)';
+                    });
+                }
+            });
+        });
+        
+        // CTA button click handler
+        const ctaButton = document.querySelector('.cta-button');
+        ctaButton.addEventListener('click', () => {
+            alert('Thank you for your interest! This is a demo mega menu navigation bar.');
+        });
+        
+        // Close mega menus when clicking outside on desktop
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth > 768) {
+                const isMegaMenu = e.target.closest('.has-mega-menu');
+                const isInMegaMenu = e.target.closest('.mega-menu');
+                
+                if (!isMegaMenu && !isInMegaMenu) {
+                    document.querySelectorAll('.mega-menu').forEach(menu => {
+                        menu.style.display = 'none';
+                        menu.style.opacity = '0';
+                        menu.style.transform = 'translateY(10px)';
+                    });
+                }
+            }
+        });
+        
+        // Reinitialize mega menus on desktop after hiding
+        const megaMenuItems = document.querySelectorAll('.has-mega-menu');
+        megaMenuItems.forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                if (window.innerWidth > 768) {
+                    const megaMenu = item.querySelector('.mega-menu');
+                    if (megaMenu) {
+                        megaMenu.style.display = 'grid';
+                        setTimeout(() => {
+                            megaMenu.style.opacity = '1';
+                            megaMenu.style.transform = 'translateY(0)';
+                        }, 10);
+                    }
+                }
+            });
+        });
+        
+        // Add some dynamic effect to navbar on scroll
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.padding = '10px 5%';
+                navbar.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
+            } else {
+                navbar.style.padding = '18px 5%';
+                navbar.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.08)';
+            }
+        });
+    </script>
+</body>
+</html>
